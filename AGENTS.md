@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Claude Code, Cursor, Copilot, e
 
 ## Repository Overview
 
-A collection of skills for Claude.ai and Claude Code for working with Vercel deployments. Skills are packaged instructions and scripts that extend Claude's capabilities.
+This repository is a workspace for building and maintaining **skills, plugins, and agent harnesses** for Claude (Claude Code and claude.ai). Skills are packaged instructions and scripts that extend an agent's capabilities. This is the source of truth: skills are authored here and installed into `~/.claude/skills/` (see [CLAUDE.md](CLAUDE.md) for the project overview and dev workflow). Some skills are simple Bash-script skills; others (e.g. `harness-creator`, `react-best-practices`) are Node-based or build-generated.
 
 ## Creating a New Skill
 

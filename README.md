@@ -6,6 +6,17 @@ Skills follow the [Agent Skills](https://agentskills.io/) format.
 
 ## Available Skills
 
+### harness-creator
+
+Build, audit, and improve lightweight harnesses for AI coding agents — the AGENTS.md/CLAUDE.md, feature state, verification workflow, scope boundaries, and lifecycle handoff that keep an agent on-track and restartable.
+
+**Use when:**
+- "Set up a harness for this repo"
+- "Audit my agent setup / AGENTS.md"
+- "Make this project easier for coding agents to work in"
+
+**Notable:** for UI/frontend projects it can add a `DESIGN.md` (the [google-labs-code/design.md](https://github.com/google-labs-code/design.md) format) as a persistent design source of truth so agents produce visually consistent UI across sessions.
+
 ### react-best-practices
 
 React and Next.js performance optimization guidelines from Vercel Engineering. Contains 40+ rules across 8 categories, prioritized by impact.
