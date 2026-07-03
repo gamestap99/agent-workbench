@@ -29,7 +29,7 @@ Every useful coding-agent harness has five subsystems:
 
 1. Inspect what already exists: instruction files, feature/state files, verification commands, docs, package manifests.
 2. Ask only for missing context that cannot be inferred safely: target agent, desired file name, tolerance for structure, and whether overwriting is allowed.
-3. Prefer a minimal harness first. Add memory, tool safety, multi-agent, or benchmark details only when the user's problem calls for them.
+3. Prefer a minimal harness first. Add memory, tool safety, multi-agent, design-system, or benchmark details only when the user's problem calls for them.
 
 ## Common Tasks
 
@@ -80,6 +80,7 @@ Load only the reference needed for the user's problem:
 - Permissions, tools, concurrency: [Tool Registry & Safety](references/tool-registry-pattern.md)
 - Context budget and progressive disclosure: [Context Engineering](references/context-engineering-pattern.md)
 - Delegation and parallel agents: [Multi-Agent Coordination](references/multi-agent-pattern.md)
+- Design source of truth for UI/frontend work: [Design System](references/design-system-pattern.md)
 - Hooks, startup, long-running work: [Lifecycle & Bootstrap](references/lifecycle-bootstrap-pattern.md)
 - Restraint / anti-over-engineering: [Minimalism & Restraint](references/minimalism-restraint-pattern.md)
 - Non-obvious failure modes: [Gotchas](references/gotchas.md)
@@ -93,6 +94,7 @@ Load only the reference needed for the user's problem:
 - Use one active feature unless the harness has explicit multi-agent ownership boundaries.
 - Prefer append/update state files over relying on chat history.
 - Govern restraint, not just scope: bake a short minimalism clause (YAGNI → reuse → stdlib → native → one line) into the instruction file so agents don't over-build *inside* an in-scope feature. See [Minimalism & Restraint](references/minimalism-restraint-pattern.md); for always-on enforcement, point the user at the `ponytail-resolve` skill.
+- For UI/frontend projects, give agents a persistent design source of truth: add a `DESIGN.md` (google-labs-code/design.md format) at the repo root and point the instruction file at it. Skip it for backend/CLI/library work. See [Design System](references/design-system-pattern.md).
 - Never hide destructive behavior in scripts; overwrites require explicit user approval.
 
 ## Deliverable Checklist
@@ -104,6 +106,7 @@ For a usable minimal harness, leave the target project with:
 - [ ] `progress.md`
 - [ ] `init.sh`
 - [ ] Optional `session-handoff.md` for multi-session work
+- [ ] Optional `DESIGN.md` (with an instruction-file pointer) for UI/frontend projects
 - [ ] Documented verification evidence or next action
 
 If you cannot create files, provide exact file contents and commands instead.
