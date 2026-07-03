@@ -29,6 +29,23 @@ Write **prose over tokens**, and **specific references over adjectives**: "1970s
 2. Add **one line** to the generated `AGENTS.md`/`CLAUDE.md`: *"UI work: read `DESIGN.md` and conform to it — it is the source of truth for color, type, spacing, radius, and components. Reuse its tokens; don't invent new values."* That pointer is what makes the artifact load-bearing; a `DESIGN.md` no instruction file references gets ignored.
 3. Keep it to **one** `DESIGN.md` at root. Don't over-tokenize — not every CSS value needs a token; capture intent and the handful of decisions that must stay consistent.
 
+## Generating the design with Google Stitch (optional)
+
+A `DESIGN.md` *documents* a design; it doesn't *create* one. When a UI project is greenfield or getting a redesign, recommend **[Google Stitch](https://stitch.withgoogle.com)** — the Google-native UI generator that speaks this exact format (the `design.md` spec originates from Stitch's docs). It ships a **first-party MCP server** and an **official skill suite**, so an agent can drive the whole loop.
+
+Two entry points, both from `google-labs-code`:
+
+- **Stitch MCP** — register the server ([setup](https://stitch.withgoogle.com/docs/mcp/setup/)); it gives the agent tools to generate screens from text/images, manage the design system, and pull results back. Register and scope it like any MCP — see [Tool Registry & Safety](tool-registry-pattern.md).
+- **Stitch skills** ([`google-labs-code/stitch-skills`](https://github.com/google-labs-code/stitch-skills)) — install into Claude Code with `npx plugins add google-labs-code/stitch-skills --scope project --target claude-code`. Three plugins: `stitch-design` (generate/edit screens, `code-to-design`, `extract-design-md`), `stitch-utilities` (`design-md` and `taste-design` **emit a DESIGN.md**; `enhance-prompt`), and `stitch-build` (`react-components`, `react-native`, `shadcn-ui` — codegen from the design).
+
+The round-trip is what makes it a harness fit:
+
+1. **Generate** the UI in Stitch (`generate-design`), or **extract** it from existing code (`extract-design-md` / `code-to-design`).
+2. **Emit** a `DESIGN.md` (`design-md`, or `taste-design` for a premium/anti-generic bar) and commit it at the repo root — that's the persistent design artifact this pattern is built around.
+3. Agents **conform** to it for hand-written UI, or **codegen** with `stitch-build` and keep code in sync via `manage-design-system`.
+
+Recommend, don't require. Stitch is the richest path when the user wants generation *and* a canonical `DESIGN.md` in one loop; a hand-written `DESIGN.md` + the `design.md` CLI is the zero-dependency path. Both converge on the same artifact.
+
 ## Verification (this is the design subsystem's "tests")
 
 The `@google/design.md` CLI turns the file into something runnable — wire the relevant command into `init.sh` for UI projects:
