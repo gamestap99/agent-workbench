@@ -25,9 +25,9 @@ Write **prose over tokens**, and **specific references over adjectives**: "1970s
 
 ## How to bake it into a harness (minimal fold-in)
 
-1. Drop a `DESIGN.md` at the repo root. Start from [templates/design.md](../templates/design.md) and fill the prose first, tokens second.
+1. Put the `DESIGN.md` where the agent will find it — repo root by default, or `.stitch/DESIGN.md` if Stitch manages it (see below). Start from [templates/design.md](../templates/design.md) and fill the prose first, tokens second.
 2. Add **one line** to the generated `AGENTS.md`/`CLAUDE.md`: *"UI work: read `DESIGN.md` and conform to it — it is the source of truth for color, type, spacing, radius, and components. Reuse its tokens; don't invent new values."* That pointer is what makes the artifact load-bearing; a `DESIGN.md` no instruction file references gets ignored.
-3. Keep it to **one** `DESIGN.md` at root. Don't over-tokenize — not every CSS value needs a token; capture intent and the handful of decisions that must stay consistent.
+3. Keep it to **one** canonical `DESIGN.md`. Don't over-tokenize — not every CSS value needs a token; capture intent and the handful of decisions that must stay consistent.
 
 ## Generating the design with Google Stitch (optional)
 
@@ -35,13 +35,13 @@ A `DESIGN.md` *documents* a design; it doesn't *create* one. When a UI project i
 
 Two entry points, both from `google-labs-code`:
 
-- **Stitch MCP** — register the server ([setup](https://stitch.withgoogle.com/docs/mcp/setup/)); it gives the agent tools to generate screens from text/images, manage the design system, and pull results back. Register and scope it like any MCP — see [Tool Registry & Safety](tool-registry-pattern.md).
+- **Stitch MCP** — register the server ([setup](https://stitch.withgoogle.com/docs/mcp/setup/); needs Stitch credentials). It exposes concrete tools: `create_project`, `generate_screen_from_text`, `generate_variants`, and `edit_screens` for generation; `upload_design_md` + `create_design_system_from_design_md` (plus `apply_design_system`, `list_design_systems`) to turn a `DESIGN.md` into a live Stitch design system. The official skills allow-list the whole namespace as `stitch*:*` (tools live under a `stitch` MCP prefix) with credentials bound at install (`authentication: ON_INSTALL`); scope it the same way — see [Tool Registry & Safety](tool-registry-pattern.md).
 - **Stitch skills** ([`google-labs-code/stitch-skills`](https://github.com/google-labs-code/stitch-skills)) — install into Claude Code with `npx plugins add google-labs-code/stitch-skills --scope project --target claude-code`. Three plugins: `stitch-design` (generate/edit screens, `code-to-design`, `extract-design-md`), `stitch-utilities` (`design-md` and `taste-design` **emit a DESIGN.md**; `enhance-prompt`), and `stitch-build` (`react-components`, `react-native`, `shadcn-ui` — codegen from the design).
 
 The round-trip is what makes it a harness fit:
 
 1. **Generate** the UI in Stitch (`generate-design`), or **extract** it from existing code (`extract-design-md` / `code-to-design`).
-2. **Emit** a `DESIGN.md` (`design-md`, or `taste-design` for a premium/anti-generic bar) and commit it at the repo root — that's the persistent design artifact this pattern is built around.
+2. **Emit** a `DESIGN.md` (`design-md`, or `taste-design` for a premium/anti-generic bar). Stitch's skills write it to `.stitch/DESIGN.md` (with a sibling `.stitch/metadata.json`) — commit that as the persistent design artifact this pattern is built around, and point the instruction file at that path.
 3. Agents **conform** to it for hand-written UI, or **codegen** with `stitch-build` and keep code in sync via `manage-design-system`.
 
 Recommend, don't require. Stitch is the richest path when the user wants generation *and* a canonical `DESIGN.md` in one loop; a hand-written `DESIGN.md` + the `design.md` CLI is the zero-dependency path. Both converge on the same artifact.
