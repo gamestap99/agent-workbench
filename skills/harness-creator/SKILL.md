@@ -60,6 +60,8 @@ node skills/harness-creator/scripts/validate-harness.mjs --target /path/to/proje
 
 Report the five subsystem scores, the lowest-scoring area, and the first 2-3 changes that would improve reliability. Treat the lowest score as a candidate bottleneck; confirm with failures, logs, or task outcomes before claiming causality.
 
+The rubric assumes a feature-development repo. When the target has no project manifest and no feature tracker (a workspace, docs, or meta-repo), the script prints a caveat — read low state/lifecycle scores there as "not applicable", not as defects, and do not scaffold files the repo doesn't need to chase the number.
+
 ### Produce a report
 
 Use when the user wants a shareable assessment:
