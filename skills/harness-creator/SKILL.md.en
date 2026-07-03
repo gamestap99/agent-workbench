@@ -46,6 +46,7 @@ Options:
 - `--agent-file CLAUDE.md` for Claude-oriented projects.
 - `--package-manager npm|pnpm|yarn|bun` when detection is wrong.
 - `--commands "cmd one,cmd two"` for custom verification.
+- `--design` for UI projects: also scaffolds `DESIGN.md` (google-labs-code/design.md format), a Design section in the instruction file, and a commented lint hook in `init.sh`. See [Design System](references/design-system-pattern.md).
 - `--force` only after confirming overwrites are acceptable.
 
 Then explain what was created and how the user should replace placeholder feature entries.
