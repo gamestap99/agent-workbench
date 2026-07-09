@@ -54,6 +54,17 @@ Recommend, don't require. Stitch is the richest path when the user wants generat
 
 For the concrete driving prompts — "show my Stitch projects", pull a screen's HTML (a complete Tailwind document) or image, then convert to your framework — follow Stitch's own *Getting Started* and *Build in a Loop* docs rather than duplicating them here.
 
+## The full UI/UX loop (the standard)
+
+A `DESIGN.md` on its own only *documents* intent. The complete UI/UX standard is a four-stage loop; wire each stage into the harness so UI can't ship unreviewed:
+
+1. **Source of truth** — `DESIGN.md` at the root, pointed at from the instruction file (above). Every UI decision conforms to it; agents reuse its tokens rather than inventing values.
+2. **Generate** (greenfield or redesign only) — Google Stitch emits that same `DESIGN.md` plus the screens (below). Skip when the design already exists.
+3. **Review gate** — make UI review a *gate in the Definition of Done*, not a tool the agent might remember to call. Point at [`web-design-guidelines`](../../web-design-guidelines) (accessibility, UX, performance) and, for React/Next, [`react-best-practices`](../../react-best-practices) — both ship in this repo. Add one line to the instruction file: *"Changed UI? Self-review against `web-design-guidelines` (+ `react-best-practices` for React) before claiming done."*
+4. **Verify the rendered screen** — `design.md lint` (below) validates the *token file*; it does not prove the UI looks right. Close the loop by rendering: run the app and screenshot/inspect the changed screen against the `DESIGN.md` prose (the `run` and `verify` skills drive this). This is design's equivalent of "tests pass" — a lint-green `DESIGN.md` over a broken-looking screen is **not** done.
+
+Stages 1–2 give the agent a target; stages 3–4 stop it drifting from that target. A harness with only 1–2 still regenerates inconsistent UI because nothing checks the output. The review-gate and verify skills are surfaced to the agent via the [Toolchain](toolchain-pattern.md) `## Toolkit` fold-in.
+
 ## Verification (this is the design subsystem's "tests")
 
 The `@google/design.md` CLI turns the file into something runnable — wire the relevant command into `init.sh` for UI projects:
