@@ -19,8 +19,9 @@ Skills that need to be live in Claude Code are linked back to this repo with a s
 ```
 
 - **Edit** → change files under `skills/<skill>/` in this repo.
-- **Install a symlinked (dev) skill** → `ln -s "$PWD/skills/<skill>" ~/.claude/skills/<skill>`
-- **Install a plain copy** (for machines without this repo) → `cp -r skills/<skill> ~/.claude/skills/`
+- **Install all skills on a new machine** → clone the repo, then `./install.sh` (symlinks every `skills/*/SKILL.md` into `~/.claude/skills/`, updatable via `git pull`). Use `./install.sh --copy` for a machine that won't keep the repo, `--force` to replace an existing skill dir. Needs Node for `harness-creator`'s `.mjs` scripts.
+- **Install a symlinked (dev) skill** (one skill) → `ln -s "$PWD/skills/<skill>" ~/.claude/skills/<skill>`
+- **Install a plain copy** (one skill, for machines without this repo) → `cp -r skills/<skill> ~/.claude/skills/`
 - **claude.ai** → upload the `skills/<skill>.zip`, or paste `SKILL.md` into the conversation.
 
 If a skill changes, rebuild its distribution zip: `cd skills && zip -r <skill>.zip <skill>/ -x '*.DS_Store'`.
