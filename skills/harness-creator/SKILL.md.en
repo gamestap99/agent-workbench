@@ -28,8 +28,9 @@ Every useful coding-agent harness has five subsystems:
 ## First Move
 
 1. Inspect what already exists: instruction files, feature/state files, verification commands, docs, package manifests.
-2. Ask only for missing context that cannot be inferred safely: target agent, desired file name, tolerance for structure, and whether overwriting is allowed.
-3. Prefer a minimal harness first. Add memory, tool safety, multi-agent, design-system, or benchmark details only when the user's problem calls for them.
+2. Check the target's *shape*. If it's a parent folder whose children are each their own service repo (multiple siblings, each with its own `.git`/manifest, often its own `AGENTS.md`), you're harnessing an **umbrella**, not a repo — the deliverable is a workspace map + a boundary contract map, not the five per-repo files. Read [Multi-Service (Umbrella)](references/multi-service-pattern.md) before scaffolding.
+3. Ask only for missing context that cannot be inferred safely: target agent, desired file name, tolerance for structure, and whether overwriting is allowed.
+4. Prefer a minimal harness first. Add memory, tool safety, multi-agent, design-system, multi-service, toolchain, or benchmark details only when the user's problem calls for them.
 
 ## Common Tasks
 
@@ -50,6 +51,8 @@ Options:
 - `--force` only after confirming overwrites are acceptable.
 
 Then explain what was created and how the user should replace placeholder feature entries.
+
+For a **multi-service umbrella** (a parent folder of several service repos), don't run this script at the parent — it scaffolds per-repo files (`feature_list.json`, `init.sh`) that belong *inside* each service. Hand-author the workspace `CLAUDE.md` (system map + routing) and `CONTRACTS.md` (boundary map) per [Multi-Service (Umbrella)](references/multi-service-pattern.md), and run the script only inside each service that still lacks a harness.
 
 ### Audit an existing harness
 
@@ -90,7 +93,9 @@ Load only the reference needed for the user's problem. The references serve two 
 
 **Harnessing a repo** — the default. Artifacts an agent reads and writes in a project (`AGENTS.md`, state files, design, restraint):
 
+- Umbrella of several service repos (seams, contract map): [Multi-Service (Umbrella)](references/multi-service-pattern.md)
 - Design source of truth for UI/frontend work: [Design System](references/design-system-pattern.md)
+- Which skills/tools the agent should reach for (recommended capabilities): [Toolchain](references/toolchain-pattern.md)
 - Restraint / anti-over-engineering: [Minimalism & Restraint](references/minimalism-restraint-pattern.md)
 - Reusable workflows packaged as skills: [Skill Runtime](references/skill-runtime-pattern.md)
 - Non-obvious failure modes: [Gotchas](references/gotchas.md)
@@ -115,6 +120,8 @@ Load only the reference needed for the user's problem. The references serve two 
 - For external async operations (generation, remote builds, cloud jobs), bake in: record fire timestamps, poll patiently, treat client timeout as "still running" not "failed", and never re-fire before the service's known latency elapses. See [Gotchas](references/gotchas.md) #16.
 - Govern restraint, not just scope: bake a short minimalism clause (YAGNI → reuse → stdlib → native → one line) into the instruction file so agents don't over-build *inside* an in-scope feature. See [Minimalism & Restraint](references/minimalism-restraint-pattern.md); for always-on enforcement, point the user at the `ponytail-resolve` skill.
 - For UI/frontend projects, give agents a persistent design source of truth: add a `DESIGN.md` (google-labs-code/design.md format) at the repo root and point the instruction file at it. Skip it for backend/CLI/library work. When the design must be *generated* (greenfield/redesign), recommend Google Stitch and its first-party MCP + `stitch-skills` suite, which emit that same `DESIGN.md`. See [Design System](references/design-system-pattern.md).
+- For a multi-service umbrella (a parent folder of several service repos), harness the *seams*, not the parent: a workspace instruction file that maps and routes to each service's own harness, plus a `CONTRACTS.md` that is the single source of truth per boundary — point to machine-readable schemas where they exist, hand-write only the queue/event layer that has none. Don't scaffold workspace-level `feature_list.json`/`init.sh`. See [Multi-Service (Umbrella)](references/multi-service-pattern.md).
+- Surface the capabilities an agent should reach for as a short `## Toolkit` section (≤ 3–6 skills/tools, by project shape) — point, don't inline: name each, when to use it, how to get it. Keep on-demand skills (`diagnose`, `tdd`, `caveman`) in the list, always-on behavior (`ponytail`) in hooks, and UI review skills in the Definition of Done. Delegate the long tail to `find-skills`. See [Toolchain](references/toolchain-pattern.md).
 - Never hide destructive behavior in scripts; overwrites require explicit user approval.
 
 ## Deliverable Checklist
@@ -127,6 +134,9 @@ For a usable minimal harness, leave the target project with:
 - [ ] `init.sh`
 - [ ] Optional `session-handoff.md` for multi-session work
 - [ ] Optional `DESIGN.md` (with an instruction-file pointer) for UI/frontend projects
+- [ ] Optional `## Toolkit` section (≤ 3–6 recommended skills/tools by project shape) — see [Toolchain](references/toolchain-pattern.md)
 - [ ] Documented verification evidence or next action
+
+For a **multi-service umbrella** the deliverable is different: a workspace `CLAUDE.md` (system map + routing) and a `CONTRACTS.md` (boundary map) at the parent, *instead of* the five per-repo files — those live inside each service. See [Multi-Service (Umbrella)](references/multi-service-pattern.md).
 
 If you cannot create files, provide exact file contents and commands instead.
