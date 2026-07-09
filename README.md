@@ -123,6 +123,16 @@ cd ~/code/agent-workbench
 
 For a symlink install (the default), `git pull` alone already refreshes skill *content* — the symlinks are live; `./update.sh` additionally links skills added since your last install. For a `--copy` install, refresh the copies with `./update.sh --copy --force`.
 
+## Companion skills (recommended)
+
+agent-workbench focuses on the **harness** — making a repo agent-ready — plus a few first-party skills. For the day-to-day engineering *workflow* (grill → spec → tickets → implement → review, plus diagnosis, TDD, code review, and domain modeling), install [`mattpocock/skills`](https://github.com/mattpocock/skills) alongside it:
+
+```bash
+npx skills@latest add mattpocock/skills
+```
+
+The two **compose**: `harness-creator` readies a repo (instruction file, feature state, verification, scope); Matt Pocock's skills then drive work *inside* that scaffolded repo. Keep them installed separately so the suite updates upstream — agent-workbench references it, it doesn't vendor it. The `harness-creator` toolchain pattern points agents at these capabilities via a `## Toolkit` section.
+
 ## Usage
 
 Skills are automatically available once installed. The agent will use them when relevant tasks are detected.

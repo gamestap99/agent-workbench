@@ -33,6 +33,12 @@ A Toolkit that lists 30 capabilities is noise. Bless a **small core (≤ 3–6)*
 
 These are *examples of the shapes*, not a fixed roster — pick what fits the project and the user's actual workflow.
 
+## Prefer a curated suite to one-off skills
+
+Many on-demand engineering skills ship as a single vetted suite — installing one is faster and more coherent than sourcing each via `find-skills`. The reference example is [`mattpocock/skills`](https://github.com/mattpocock/skills) (`npx skills@latest add mattpocock/skills`): a full workflow loop — grill → spec → tickets → implement → review — plus `diagnosing-bugs`, `tdd`, `code-review`, `research`, and `domain-modeling`. Bless the subset that fits the project in the `## Toolkit` fold-in and let the suite own its updates.
+
+A suite **composes with the harness, it doesn't replace it**: the harness readies a repo (instruction file, state, verification, scope); the workflow skills drive work *inside* it. And **reference a suite, don't vendor it** — copying an actively-maintained skill set into your own harness means re-syncing it by hand forever and losing upstream fixes.
+
 ## Availability: assume it might be missing
 
 A harness can name a skill the environment hasn't installed. Two rules keep that from breaking:
@@ -61,6 +67,7 @@ what a listed skill already does.** If one isn't installed, get it (below) or ru
 | `find-skills` | you need a capability not listed here — discover & install it | built-in |
 
 **Always-on (not invoked):** `ponytail` enforces minimalism via hooks — install with `ponytail-resolve`.
+**Bulk install:** most of the above ship together as `npx skills@latest add mattpocock/skills`.
 **UI work:** follow the Design section's full UI/UX loop (DESIGN.md → review with
 `web-design-guidelines` / `react-best-practices` → verify the rendered screen).
 ```
