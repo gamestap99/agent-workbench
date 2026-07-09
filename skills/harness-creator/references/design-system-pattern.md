@@ -31,9 +31,13 @@ Write **prose over tokens**, and **specific references over adjectives**: "1970s
 
 `create-harness.mjs --design` does steps 1-2 mechanically: it scaffolds `DESIGN.md` from the template, adds the Design pointer section to the instruction file, and leaves a commented `design.md lint` hook in `init.sh` to enable once the placeholders are filled.
 
-## Generating the design with Google Stitch (optional)
+## Generating or sourcing the design (Stitch or Figma)
 
-A `DESIGN.md` *documents* a design; it doesn't *create* one. When a UI project is greenfield or getting a redesign, recommend **[Google Stitch](https://stitch.withgoogle.com)** — the Google-native UI generator that speaks this exact format (the `design.md` spec originates from Stitch's docs). It ships a **first-party MCP server** and an **official skill suite**, so an agent can drive the whole loop.
+A `DESIGN.md` *documents* a design; it doesn't *create* one. Two engines produce or maintain the design behind it — **Stitch** (generate from a prompt) and **Figma** (the design lives in Figma, bridged to code). Same artifact either way — pick per project, or use both (Figma for the component library, Stitch for a quick new screen).
+
+### Stitch — generate from a prompt
+
+When a UI project is greenfield or getting a redesign, recommend **[Google Stitch](https://stitch.withgoogle.com)** — the Google-native UI generator that speaks this exact format (the `design.md` spec originates from Stitch's docs). It ships a **first-party MCP server** and an **official skill suite**, so an agent can drive the whole loop.
 
 Two entry points, both from `google-labs-code`:
 
@@ -54,12 +58,30 @@ Recommend, don't require. Stitch is the richest path when the user wants generat
 
 For the concrete driving prompts — "show my Stitch projects", pull a screen's HTML (a complete Tailwind document) or image, then convert to your framework — follow Stitch's own *Getting Started* and *Build in a Loop* docs rather than duplicating them here.
 
+### Figma — design lives in Figma (alternative)
+
+Reach for Figma instead of Stitch when the user already designs in Figma, has a Figma design system/library, or wants pixel-precise design→code. Install the first-party plugin (the `claude-plugins-official` marketplace ships with Claude Code):
+
+```
+/plugin install figma@claude-plugins-official
+```
+
+(Missing marketplace? `/plugin marketplace add anthropics/claude-plugins-official`, then retry.) It adds the Figma **MCP server** plus a skill suite (`figma-generate-design`, `figma-generate-library`, `figma-code-connect`, `figma-use`, …); the server is authorized per-user in an interactive session before its tools work.
+
+Figma is the **source**; `DESIGN.md` is its code-side projection:
+
+- **Extract tokens → `DESIGN.md`.** Pull the design system's variables and context (`get_variable_defs`, `get_design_context`) and write them into the same `DESIGN.md`, so hand-written code has one local source of truth mirroring Figma. Refresh it when the Figma library changes.
+- **Code Connect binds components.** `get_code_connect_map` / `add_code_connect_map` map Figma components to code components — a component-level source of truth prose can't hold. Wire it when the project has a real component library.
+- **Two-way, on demand.** design→code (implement a Figma frame via `get_design_context`) and code→design (push a page into Figma via `use_figma` / `generate_figma_design`). Load the matching `figma-*` skill *before* its MCP call — those skills are mandatory prerequisites.
+
+Whichever engine you use, `DESIGN.md` stays the persistent, code-side source of truth and stages 3–4 of the loop below (review-gate + verify) are unchanged.
+
 ## The full UI/UX loop (the standard)
 
 A `DESIGN.md` on its own only *documents* intent. The complete UI/UX standard is a four-stage loop; wire each stage into the harness so UI can't ship unreviewed:
 
 1. **Source of truth** — `DESIGN.md` at the root, pointed at from the instruction file (above). Every UI decision conforms to it; agents reuse its tokens rather than inventing values.
-2. **Generate** (greenfield or redesign only) — Google Stitch emits that same `DESIGN.md` plus the screens (below). Skip when the design already exists.
+2. **Generate or source** (greenfield/redesign, or design-in-Figma) — Stitch emits that same `DESIGN.md` from a prompt, or Figma is the canonical design and `DESIGN.md` is projected from it (both engines below). Skip when the design already exists in code.
 3. **Review gate** — make UI review a *gate in the Definition of Done*, not a tool the agent might remember to call. Point at [`web-design-guidelines`](../../web-design-guidelines) (accessibility, UX, performance) and, for React/Next, [`react-best-practices`](../../react-best-practices) — both ship in this repo. Add one line to the instruction file: *"Changed UI? Self-review against `web-design-guidelines` (+ `react-best-practices` for React) before claiming done."*
 4. **Verify the rendered screen** — `design.md lint` (below) validates the *token file*; it does not prove the UI looks right. Close the loop by rendering: run the app and screenshot/inspect the changed screen against the `DESIGN.md` prose (the `run` and `verify` skills drive this). This is design's equivalent of "tests pass" — a lint-green `DESIGN.md` over a broken-looking screen is **not** done.
 
