@@ -1,8 +1,10 @@
-# Agent Skills
+# agent-workbench
 
-A collection of skills for AI coding agents. Skills are packaged instructions and scripts that extend agent capabilities.
+A working standard and toolkit for AI coding agents (Claude Code + claude.ai) — the harnesses, patterns, and curated skills that keep an agent on-track, in-scope, and restartable across sessions.
 
-Skills follow the [Agent Skills](https://agentskills.io/) format.
+Fork of [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills); skills follow the [Agent Skills](https://agentskills.io/) format.
+
+**Quick start:** `git clone https://github.com/gamestap99/agent-workbench.git ~/code/agent-workbench && cd ~/code/agent-workbench && ./install.sh` — see [Install](#install-claude-code) below.
 
 ## Available Skills
 
@@ -90,11 +92,36 @@ Preview URL: https://skill-deploy-abc123.vercel.app
 Claim URL:   https://vercel.com/claim-deployment?code=...
 ```
 
-## Installation
+## Install (Claude Code)
+
+Clone the repo and run the installer — it symlinks every skill into `~/.claude/skills/`:
 
 ```bash
-npx add-skill vercel-labs/agent-skills
+git clone https://github.com/gamestap99/agent-workbench.git ~/code/agent-workbench
+cd ~/code/agent-workbench
+./install.sh
 ```
+
+Start a new Claude Code session — the skills are auto-discovered. `install.sh` picks up every `skills/*/SKILL.md` automatically, so skills added later need no script changes.
+
+| Situation | Command |
+|---|---|
+| Dev machine (keep the repo, update via git) | `./install.sh` — symlink (default) |
+| Run-only machine (won't keep the repo) | `./install.sh --copy` — standalone copy |
+| A skill dir already exists, replace it | `./install.sh --force` |
+
+**Prerequisites:** `git` and **Node.js** (Node is needed for `harness-creator`'s `.mjs` scripts). Optional per-skill integrations — e.g. the Google Stitch MCP for design generation, or always-on hooks — are set up on demand and are not required for skills to load.
+
+**claude.ai:** upload a skill's `skills/<skill>.zip`, or paste its `SKILL.md` into the conversation.
+
+## Update
+
+```bash
+cd ~/code/agent-workbench
+./update.sh          # git pull, then re-install (also links any newly added skills)
+```
+
+For a symlink install (the default), `git pull` alone already refreshes skill *content* — the symlinks are live; `./update.sh` additionally links skills added since your last install. For a `--copy` install, refresh the copies with `./update.sh --copy --force`.
 
 ## Usage
 
